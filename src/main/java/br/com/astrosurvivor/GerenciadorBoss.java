@@ -806,17 +806,18 @@ public class GerenciadorBoss {
                         return;
                 }
 
+                // Remove todos os minions restantes da batalha
+                limparMinions();
+
+                // Finaliza o Boss
                 bossAtivo = false;
                 bossTerminou = true;
 
-                System.out.println(
-                                "================================");
+                System.out.println("================================");
 
-                System.out.println(
-                                "BOSS DERROTADO!");
+                System.out.println("BOSS DERROTADO!");
 
-                System.out.println(
-                                "================================");
+                System.out.println("================================");
         }
 
         // =========================================
@@ -909,6 +910,22 @@ public class GerenciadorBoss {
 
                 bossAtivo = false;
         }
+
+         // =========================================
+        // LIMPAR MINIONS
+        // =========================================
+
+        private void limparMinions() {
+
+                for (Inimigo minion : minions) {
+                        rootNode.detachChild(minion.getNode());
+                }
+
+                minions.clear();
+
+                System.out.println("MINIONS DA BATALHA REMOVIDOS!");
+        }
+
 
         // =========================================
         // ATUALIZAR ONDAS DE CHOQUE

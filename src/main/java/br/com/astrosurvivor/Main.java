@@ -1087,7 +1087,26 @@ public class Main extends SimpleApplication {
         // ==========================================================
         // INICIAR TELA DE UPGRADE
         // ==========================================================
+        
         private void iniciarEscolhaUpgrade() {
+
+                // Se todos os upgrades estiverem no máximo,
+                // não mostra a tela de escolha.
+                if (player.temTodosUpgradesNoMaximo()) {
+
+                        upgradeNode.setCullHint(Node.CullHint.Always);
+
+                        estadoAtual = EstadoJogo.JOGANDO;
+
+                        tempoSpawn = 0f;
+
+                        inputManager.setCursorVisible(false);
+
+                        System.out.println("TODOS OS UPGRADES ESTÃO NO MÁXIMO!");
+                        System.out.println("Voltando ao jogo...");
+
+                        return;
+                }
 
                 estadoAtual = EstadoJogo.ESCOLHA_UPGRADE;
 
@@ -1253,6 +1272,9 @@ public class Main extends SimpleApplication {
                 // Reseta o progresso do jogador.
                 player.resetarProgresso();
                 player.setPosition(Vector3f.ZERO);
+
+                // Modo Teste
+                //ModoTeste.ativar(player);
 
                 // Reseta pontuação e temporizadores.
                 score = 0;
