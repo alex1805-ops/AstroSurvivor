@@ -689,6 +689,7 @@ public class Main extends SimpleApplication {
                 BitmapFont fonte = assetManager.loadFont("Interface/Fonts/Orbitron.fnt");
 
                 criarHUD(fonte);
+                definirVisibilidadeRanking(false);
                 criarGameOver(fonte);
                 criarTelaUpgrade(fonte);
                 criarAvisoLimbo(fonte);
@@ -701,9 +702,6 @@ public class Main extends SimpleApplication {
                 menu = new Menu(this);
                 menuNode = menu.getNode();
                 guiNode.attachChild(menuNode);
-                
-                // O menu começa escondido
-                menuNode.setCullHint(Node.CullHint.Always);
 
                 // TELA DE RANKING
                 telaRanking = new TelaRanking(
@@ -905,6 +903,7 @@ public class Main extends SimpleApplication {
                 // BARRA DE VIDA
                 barraVida = new BarraVida(assetManager, 20, cam.getHeight() - 80);
                 guiNode.attachChild(barraVida.getNode());
+                barraVida.getNode().setCullHint(Node.CullHint.Always);
                 barraVida.atualizar(player.getVida(), player.getVidaMax());
 
                 // BARRA DE VIDA DO BOSS
@@ -953,6 +952,9 @@ public class Main extends SimpleApplication {
 
                 gameOverNode = new Node("GameOver");
                 guiNode.attachChild(gameOverNode);
+
+                // Game Over começa escondido
+                gameOverNode.setCullHint(Node.CullHint.Always);
 
                 // FUNDO
                 fundoGameOver = new Geometry(
@@ -1111,6 +1113,28 @@ public class Main extends SimpleApplication {
                 }
 
                 atualizarRankingHUD();
+        }
+
+        // ==========================================================
+        // DEFINIR A VISIBILIDADE DO RANKING
+        // ==========================================================
+        private void definirVisibilidadeRanking(boolean visivel) {
+
+                BitmapText.CullHint estado = visivel
+                        ? BitmapText.CullHint.Never
+                        : BitmapText.CullHint.Always;
+
+                tituloRanking.setCullHint(estado);
+
+                cabecalhoNick.setCullHint(estado);
+                cabecalhoNivel.setCullHint(estado);
+                cabecalhoScore.setCullHint(estado);
+
+                for (int i = 0; i < 5; i++) {
+                        rankingNicks[i].setCullHint(estado);
+                        rankingNiveis[i].setCullHint(estado);
+                        rankingScores[i].setCullHint(estado);
+                }
         }
 
         // ==========================================================
@@ -1512,6 +1536,7 @@ public class Main extends SimpleApplication {
                 audioManager.tocarClique();
 
                 telaIdentificacao.esconder();
+                definirVisibilidadeRanking(true);
 
                 // Atualiza o título da janela com o nick escolhido.
                 getContext().setTitle("Astro Survivor - " + nickJogador);
@@ -1519,24 +1544,6 @@ public class Main extends SimpleApplication {
                 mostrarMenu();
 
                 System.out.println("PILOTO IDENTIFICADO: " + nickJogador);
-        }
-
-        // ==========================================================
-        // CLIQUE EM TEXTO
-        // ==========================================================
-
-        private boolean mouseDentroTexto(float mouseX, float mouseY, BitmapText texto) {
-
-                float x = texto.getLocalTranslation().x;
-                float y = texto.getLocalTranslation().y;
-
-                float largura = texto.getLineWidth();
-                float altura = texto.getLineHeight();
-
-                return mouseX >= x
-                                && mouseX <= x + largura
-                                && mouseY >= y - altura
-                                && mouseY <= y;
         }
 
         // ==========================================================
