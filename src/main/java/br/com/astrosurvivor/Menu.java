@@ -1,26 +1,19 @@
 package br.com.astrosurvivor;
 
 import com.jme3.app.SimpleApplication;
-
 import com.jme3.font.BitmapFont;
 import com.jme3.font.BitmapText;
-
-import com.jme3.math.ColorRGBA;
-
 import com.jme3.material.Material;
 import com.jme3.material.RenderState;
-
+import com.jme3.math.ColorRGBA;
 import com.jme3.scene.Geometry;
 import com.jme3.scene.Node;
-
 import com.jme3.scene.shape.Quad;
-
 import com.jme3.ui.Picture;
 
 public class Menu {
 
     private SimpleApplication app;
-
     private Node node;
 
     // ======================================================
@@ -41,6 +34,8 @@ public class Menu {
 
     private BitmapText botaoJogar;
     private BitmapText botaoSair;
+    private BitmapText botaoComoJogar;
+    private Geometry areaBotaoComoJogar;
 
     // ======================================================
     // ÁREAS CLICÁVEIS
@@ -64,7 +59,8 @@ public class Menu {
     // ======================================================
 
     private final float posicaoJogarY = 330f;
-    private final float posicaoSairY = 170f;
+    private final float posicaoSairY = 90f;
+    private final float posicaoComoJogarY = 170f;
 
     // ======================================================
     // CONSTRUTOR
@@ -208,6 +204,29 @@ public class Menu {
         );
 
         node.attachChild(botaoRanking);
+
+        // ==================================================
+        // BOTÃO COMO JOGAR
+        // ==================================================
+
+        float xComoJogar = (app.getCamera().getWidth() - larguraBotao) / 2f;
+
+        areaBotaoComoJogar = criarAreaBotao(
+            "AreaBotaoComoJogar",
+            xComoJogar,
+            posicaoComoJogarY
+        );
+
+        node.attachChild(areaBotaoComoJogar);
+
+        botaoComoJogar = criarTextoBotao(
+            fonte,
+            "COMO JOGAR",
+            xComoJogar,
+            posicaoComoJogarY
+        );
+
+        node.attachChild(botaoComoJogar);
 
         // ==================================================
         // BOTÃO SAIR
@@ -380,6 +399,15 @@ public class Menu {
     public BitmapText getBotaoJogar() {
 
         return botaoJogar;
+    }
+
+    // ======================================================
+    // ACESSO AO BOTÃO COMO JOGAR
+    // ======================================================
+
+    public Geometry getAreaBotaoComoJogar() {
+        
+        return areaBotaoComoJogar;
     }
 
     // ======================================================

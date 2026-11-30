@@ -83,6 +83,8 @@ public class Main extends SimpleApplication {
         private Node miraMouse;
 
         private TelaPause telaPause;
+        private TelaComoJogar telaComoJogar;
+        private TelaRanking telaRanking;
 
         private String nickJogador = "Jogador";
         private final RankingManager rankingManager = new RankingManager();
@@ -722,12 +724,34 @@ public class Main extends SimpleApplication {
                 guiNode.attachChild(menuNode);
                 mostrarMenu();
 
+                // TELA DE RANKING
+                telaRanking = new TelaRanking(
+                        assetManager,
+                        fonte,
+                        rankingManager,
+                        cam.getWidth(),
+                        cam.getHeight()
+                );
+
+                guiNode.attachChild(telaRanking.getNode());
+
+                // TELA COMO JOGAR
+                telaComoJogar = new TelaComoJogar(
+                        assetManager,
+                        fonte,
+                        cam.getWidth(),
+                        cam.getHeight()
+                );
+
+                guiNode.attachChild(telaComoJogar.getNode());
+
                 // PAUSE
                 telaPause = new TelaPause(
-                                assetManager,
-                                fonte,
-                                cam.getWidth(),
-                                cam.getHeight());
+                        assetManager,
+                        fonte,
+                        cam.getWidth(),
+                        cam.getHeight()
+                );
 
                 guiNode.attachChild(telaPause.getNode());
         }
@@ -1299,6 +1323,34 @@ public class Main extends SimpleApplication {
                 float mouseX = cursor.x;
                 float mouseY = cursor.y;
 
+                // TELA DE RANKING
+                if (telaRanking != null && telaRanking.estaVisivel()) {
+                        if (mouseDentro(
+                                mouseX,
+                                mouseY,
+                                telaRanking.getBotaoVoltar())) {
+
+                                audioManager.tocarClique();
+                                telaRanking.esconder();
+                        }
+
+                        return;
+                }
+
+                // TELA COMO JOGAR
+                if (telaComoJogar != null && telaComoJogar.estaVisivel()) {
+                        if (mouseDentro(
+                                mouseX,
+                                mouseY,
+                                telaComoJogar.getBotaoVoltar())) {
+                                        audioManager.tocarClique();
+                                        telaComoJogar.esconder();
+                                }
+                        
+                        // Impede cliques no menu que está atrás da janela
+                        return;
+                }
+
                 // MENU DE PAUSA
                 if (estadoAtual == EstadoJogo.PAUSADO) {
 
@@ -1338,22 +1390,23 @@ public class Main extends SimpleApplication {
                         }
 
                         if (mouseDentro(mouseX, mouseY, menu.getAreaBotaoRanking())) {
+
                                 audioManager.tocarClique();
 
-                                String textoRanking = rankingManager.obterRankingTexto(
-                                                rankingManager.obterRanking().size());
-
-                                SwingUtilities.invokeLater(() -> {
-                                        JOptionPane.showMessageDialog(
-                                                        null,
-                                                        textoRanking,
-                                                        "ASTRO SURVIVOR - RANKING GERAL",
-                                                        JOptionPane.INFORMATION_MESSAGE);
-                                });
+                                telaRanking.mostrar();
 
                                 return;
                         }
 
+                        if (mouseDentro(mouseX, mouseY, menu.getAreaBotaoComoJogar())) {
+
+                                audioManager.tocarClique();
+
+                                telaComoJogar.mostrar();
+
+                                return;
+                        }
+                        
                 }
 
                 // GAME OVER
