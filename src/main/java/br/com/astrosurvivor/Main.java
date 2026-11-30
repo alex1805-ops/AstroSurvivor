@@ -87,8 +87,15 @@ public class Main extends SimpleApplication {
         private String nickJogador = "Jogador";
         private final RankingManager rankingManager = new RankingManager();
 
-        private BitmapText textoRanking;
         private boolean recordeSalvoNaPartida = false;
+        private BitmapText tituloRanking;
+        private BitmapText[] rankingNicks = new BitmapText[5];
+        private BitmapText[] rankingNiveis = new BitmapText[5];
+        private BitmapText[] rankingScores = new BitmapText[5];
+
+        private BitmapText cabecalhoNick;
+        private BitmapText cabecalhoNivel;
+        private BitmapText cabecalhoScore;
 
         private EstadoJogo estadoAntesPause = EstadoJogo.JOGANDO;
 
@@ -831,15 +838,7 @@ public class Main extends SimpleApplication {
                 barraVidaBoss.getNode().setCullHint(Node.CullHint.Always);
 
                 // RANKING
-                textoRanking = new BitmapText(fonte);
-                textoRanking.setSize(16);
-                textoRanking.setColor(ColorRGBA.White);
-                textoRanking.setLocalTranslation(
-                                cam.getWidth() - 300,
-                                cam.getHeight() - 25,
-                                5);
-                guiNode.attachChild(textoRanking);
-
+                criarRankingHUD(fonte);
                 atualizarRankingHUD();
         }
 
@@ -985,16 +984,174 @@ public class Main extends SimpleApplication {
                 texto.setLocalTranslation(centroX - largura / 2f, posicaoY, 3);
         }
 
+
+        // ==========================================================
+        // CRIAR RANKING HUD
+        // ==========================================================
+        private void criarRankingHUD(BitmapFont fonte) {
+
+                tituloRanking = new BitmapText(fonte);
+                tituloRanking.setSize(18);
+                tituloRanking.setColor(ColorRGBA.White);
+                tituloRanking.setText("TOP 5");
+                guiNode.attachChild(tituloRanking);
+
+                cabecalhoNick = new BitmapText(fonte);
+                cabecalhoNivel = new BitmapText(fonte);
+                cabecalhoScore = new BitmapText(fonte);
+
+                cabecalhoNick.setSize(16);
+                cabecalhoNivel.setSize(16);
+                cabecalhoScore.setSize(16);
+
+                cabecalhoNick.setText("NICK");
+                cabecalhoNivel.setText("LEVEL");
+                cabecalhoScore.setText("SCORE");
+
+                cabecalhoNick.setColor(ColorRGBA.Yellow);
+                cabecalhoNivel.setColor(ColorRGBA.Yellow);
+                cabecalhoScore.setColor(ColorRGBA.Yellow);
+
+                guiNode.attachChild(cabecalhoNick);
+                guiNode.attachChild(cabecalhoNivel);
+                guiNode.attachChild(cabecalhoScore);
+
+                for (int i = 0; i < 5; i++) {
+
+                        rankingNicks[i] = new BitmapText(fonte);
+                        rankingNiveis[i] = new BitmapText(fonte);
+                        rankingScores[i] = new BitmapText(fonte);
+
+                        rankingNicks[i].setSize(16);
+                        rankingNiveis[i].setSize(16);
+                        rankingScores[i].setSize(16);
+
+                        rankingNicks[i].setColor(ColorRGBA.White);
+                        rankingNiveis[i].setColor(ColorRGBA.White);
+                        rankingScores[i].setColor(ColorRGBA.White);
+
+                        guiNode.attachChild(rankingNicks[i]);
+                        guiNode.attachChild(rankingNiveis[i]);
+                        guiNode.attachChild(rankingScores[i]);
+                }
+
+                atualizarRankingHUD();
+        }
+
         // ==========================================================
         // ATUALIZAR A HUD DO RANKING
         // ==========================================================
+        
         private void atualizarRankingHUD() {
-                if (textoRanking == null) {
+
+                if (tituloRanking == null) {
                         return;
                 }
 
-                textoRanking.setText(
-                                "TOP 5\n" + rankingManager.obterRankingTexto(5));
+                List<RankingManager.Registro> ranking =
+                        rankingManager.obterRanking();
+
+                float margemDireita = 25f;
+                float espacoColunas = 20f;
+
+                float larguraNick = cabecalhoNick.getLineWidth();
+                float larguraNivel = cabecalhoNivel.getLineWidth();
+                float larguraScore = cabecalhoScore.getLineWidth();
+
+                // Descobre a largura necessária para cada coluna
+                for (int i = 0; i < 5; i++) {
+
+                        String nick = "";
+                        String nivel = "";
+                        String score = "";
+
+                        if (i < ranking.size()) {
+
+                        RankingManager.Registro registro = ranking.get(i);
+
+                        nick = registro.nick;
+                        nivel = String.valueOf(registro.maiorNivel);
+                        score = String.valueOf(registro.maiorScore);
+                        }
+
+                        rankingNicks[i].setText(nick);
+                        rankingNiveis[i].setText(nivel);
+                        rankingScores[i].setText(score);
+
+                        larguraNick = Math.max(
+                                larguraNick,
+                                rankingNicks[i].getLineWidth());
+
+                        larguraNivel = Math.max(
+                                larguraNivel,
+                                rankingNiveis[i].getLineWidth());
+
+                        larguraScore = Math.max(
+                                larguraScore,
+                                rankingScores[i].getLineWidth());
+                }
+
+                // Calcula a largura total
+                float larguraTotal = larguraNick
+                        + larguraNivel
+                        + larguraScore
+                        + espacoColunas * 2;
+
+                // Ancora o conjunto no canto superior direito
+                float inicioX = cam.getWidth() - margemDireita - larguraTotal;
+
+                float centroNick = inicioX + larguraNick / 2f;
+
+                float centroNivel = inicioX + larguraNick
+                        + espacoColunas + larguraNivel / 2f;
+
+                float centroScore = inicioX + larguraNick
+                        + espacoColunas + larguraNivel
+                        + espacoColunas + larguraScore / 2f;
+
+                float topo = cam.getHeight() - 25f;
+
+                // Título
+                float centroRanking = inicioX + larguraTotal / 2f;
+
+                tituloRanking.setLocalTranslation(centroRanking - tituloRanking.getLineWidth() / 2f, topo, 5);
+
+                // Cabeçalhos
+                cabecalhoNick.setLocalTranslation(
+                        centroNick - cabecalhoNick.getLineWidth() / 2f,
+                        topo - 25,
+                        5);
+
+                cabecalhoNivel.setLocalTranslation(
+                        centroNivel - cabecalhoNivel.getLineWidth() / 2f,
+                        topo - 25,
+                        5);
+
+                cabecalhoScore.setLocalTranslation(
+                        centroScore - cabecalhoScore.getLineWidth() / 2f,
+                        topo - 25,
+                        5);
+
+                // Valores
+                for (int i = 0; i < 5; i++) {
+
+                        float y = topo - 48 - (i * 20);
+
+                        rankingNicks[i].setLocalTranslation(
+                                centroNick - rankingNicks[i].getLineWidth() / 2f,
+                                y,
+                                5);
+
+                        rankingNiveis[i].setLocalTranslation(
+                                centroNivel - rankingNiveis[i].getLineWidth() / 2f,
+                                y,
+                                5);
+
+                        rankingScores[i].setLocalTranslation(
+                                centroScore - rankingScores[i].getLineWidth() / 2f,
+                                y,
+                                5);
+                }
         }
 
         // ==========================================================
