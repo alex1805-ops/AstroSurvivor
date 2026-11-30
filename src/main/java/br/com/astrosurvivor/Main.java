@@ -27,12 +27,17 @@ import com.jme3.scene.Geometry;
 import com.jme3.scene.Node;
 import com.jme3.scene.shape.Quad;
 import com.jme3.system.AppSettings;
-import javax.swing.JOptionPane;
-import javax.swing.SwingUtilities;
 import com.jme3.light.AmbientLight;
 import com.jme3.light.DirectionalLight;
 import com.jme3.scene.Spatial;
 import com.jme3.math.FastMath;
+import com.jme3.input.RawInputListener;
+import com.jme3.input.event.JoyAxisEvent;
+import com.jme3.input.event.JoyButtonEvent;
+import com.jme3.input.event.KeyInputEvent;
+import com.jme3.input.event.MouseButtonEvent;
+import com.jme3.input.event.MouseMotionEvent;
+import com.jme3.input.event.TouchEvent;
 
 public class Main extends SimpleApplication {
 
@@ -85,6 +90,7 @@ public class Main extends SimpleApplication {
         private TelaPause telaPause;
         private TelaComoJogar telaComoJogar;
         private TelaRanking telaRanking;
+        private TelaIdentificacao telaIdentificacao;
 
         private String nickJogador = "Jogador";
         private final RankingManager rankingManager = new RankingManager();
@@ -627,37 +633,10 @@ public class Main extends SimpleApplication {
         // ==========================================================
         public static void main(String[] args) {
 
-                String nick;
-
-                while (true) {
-                        nick = JOptionPane.showInputDialog(
-                                        null,
-                                        "Digite seu nick para jogar:",
-                                        "Astro Survivor",
-                                        JOptionPane.QUESTION_MESSAGE);
-
-                        if (nick == null) {
-                                return;
-                        }
-
-                        nick = nick.trim();
-
-                        if (!nick.isBlank()) {
-                                break;
-                        }
-
-                        JOptionPane.showMessageDialog(
-                                        null,
-                                        "Digite um nick válido.",
-                                        "Nick inválido",
-                                        JOptionPane.WARNING_MESSAGE);
-                }
-
                 Main jogo = new Main();
-                jogo.nickJogador = nick;
 
                 AppSettings configuracoes = new AppSettings(true);
-                configuracoes.setTitle("Astro Survivor - " + nick);
+                configuracoes.setTitle("Astro Survivor");
                 configuracoes.setResolution(1280, 720);
                 configuracoes.setFullscreen(true);
 
@@ -722,7 +701,9 @@ public class Main extends SimpleApplication {
                 menu = new Menu(this);
                 menuNode = menu.getNode();
                 guiNode.attachChild(menuNode);
-                mostrarMenu();
+                
+                // O menu começa escondido
+                menuNode.setCullHint(Node.CullHint.Always);
 
                 // TELA DE RANKING
                 telaRanking = new TelaRanking(
@@ -744,6 +725,76 @@ public class Main extends SimpleApplication {
                 );
 
                 guiNode.attachChild(telaComoJogar.getNode());
+
+                // TELA DE IDENTIFICAÇÃO
+                telaIdentificacao = new TelaIdentificacao(
+                        assetManager,
+                        fonte,
+                        cam.getWidth(),
+                        cam.getHeight()
+                );
+
+                guiNode.attachChild(telaIdentificacao.getNode());
+                telaIdentificacao.mostrar();
+
+                inputManager.setCursorVisible(true);
+                inputManager.addRawInputListener(new RawInputListener() {
+
+                        @Override
+                        public void beginInput() {
+                        }
+
+                        @Override
+                        public void endInput() {
+                        }
+
+                        @Override
+                        public void onJoyAxisEvent(JoyAxisEvent evt) {
+                        }
+
+                        @Override
+                        public void onJoyButtonEvent(JoyButtonEvent evt) {
+                        }
+
+                        @Override
+                        public void onMouseMotionEvent(MouseMotionEvent evt) {
+                        }
+
+                        @Override
+                        public void onMouseButtonEvent(MouseButtonEvent evt) {
+                        }
+
+                        @Override
+                        public void onTouchEvent(TouchEvent evt) {
+                        }
+
+                        @Override
+                        public void onKeyEvent(KeyInputEvent evt) {
+
+                                if (!telaIdentificacao.estaVisivel()
+                                        || !evt.isPressed()) {
+                                        return;
+                                }
+
+                                if (evt.getKeyCode() == KeyInput.KEY_BACK) {
+                                        telaIdentificacao.apagarUltimoCaractere();
+                                        return;
+                                }
+
+                                if (evt.getKeyCode() == KeyInput.KEY_RETURN
+                                        || evt.getKeyCode() == KeyInput.KEY_NUMPADENTER) {
+
+                                        confirmarIdentificacao();
+                                        return;
+                                }
+
+                                char caractere = evt.getKeyChar();
+
+                                if (caractere != '\0' && !Character.isISOControl(caractere)) {
+                                        telaIdentificacao.adicionarCaractere(caractere);
+                                }
+                        }
+                });
 
                 // PAUSE
                 telaPause = new TelaPause(
@@ -1323,6 +1374,21 @@ public class Main extends SimpleApplication {
                 float mouseX = cursor.x;
                 float mouseY = cursor.y;
 
+                // TELA DE IDENTIFICAÇÃO
+                if (telaIdentificacao != null && telaIdentificacao.estaVisivel()) {
+
+                        if (mouseDentro(
+                                mouseX,
+                                mouseY,
+                                telaIdentificacao.getBotaoConfirmar())) {
+
+                                confirmarIdentificacao();
+                        }
+
+                        // Impede que o clique alcance o menu atrás da tela.
+                        return;
+                }
+
                 // TELA DE RANKING
                 if (telaRanking != null && telaRanking.estaVisivel()) {
                         if (mouseDentro(
@@ -1423,6 +1489,36 @@ public class Main extends SimpleApplication {
                                 voltarAoMenu();
                         }
                 }
+        }
+
+        // ==========================================================
+        // CONFIRMAR IDENTIFICAÇÃO DO JOGADOR
+        // ==========================================================
+
+        private void confirmarIdentificacao() {
+
+                if (telaIdentificacao == null || !telaIdentificacao.estaVisivel()) {
+                        return;
+                }
+
+                String nick = telaIdentificacao.getNick();
+
+                if (nick.isBlank()) {
+                        return;
+                }
+
+                nickJogador = nick;
+
+                audioManager.tocarClique();
+
+                telaIdentificacao.esconder();
+
+                // Atualiza o título da janela com o nick escolhido.
+                getContext().setTitle("Astro Survivor - " + nickJogador);
+
+                mostrarMenu();
+
+                System.out.println("PILOTO IDENTIFICADO: " + nickJogador);
         }
 
         // ==========================================================
